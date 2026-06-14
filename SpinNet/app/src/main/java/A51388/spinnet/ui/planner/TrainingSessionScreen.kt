@@ -42,10 +42,9 @@ fun TrainingSessionScreen(
     val plan by routineViewModel.activeTrainingPlan.collectAsState()
     val allRoutines by routineViewModel.routines.collectAsState()
 
-    // Lógica para construir os segmentos de treino
     val segments = remember(routine, plan, allRoutines) {
         if (plan != null) {
-            val list = plan!!.routines.mapNotNull { pItem ->
+            plan!!.routines.mapNotNull { pItem ->
                 val fullRoutine = allRoutines.find { it.id == pItem.routineId }
                 if (fullRoutine != null) {
                     TrainingSegment(
@@ -55,9 +54,6 @@ fun TrainingSessionScreen(
                     )
                 } else null
             }
-            // Se o plano tem rotinas mas ainda não as encontramos em allRoutines, 
-            // mantemos vazio para mostrar o loading.
-            list
         } else if (routine != null) {
             listOf(TrainingSegment(routine = routine!!, workSeconds = routine!!.shots.size * 5, restSeconds = 15))
         } else {
@@ -65,8 +61,6 @@ fun TrainingSessionScreen(
         }
     }
 
-    // Se temos um plano selecionado mas a lista de segmentos está vazia, 
-    // significa que as rotinas ainda estão a carregar do Firestore.
     if (segments.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize().background(Surface), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -74,7 +68,6 @@ fun TrainingSessionScreen(
                 Spacer(Modifier.height(16.dp))
                 Text("A preparar o teu treino...", color = OnSurface)
                 if (plan != null && allRoutines.isNotEmpty()) {
-                    // Debug ou fallback se as rotinas do plano não existirem
                     Text("Verifica se as rotinas do plano ainda existem.", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(20.dp))
                     Button(onClick = { onNavigate(SpinNetDestination.Dashboard) }) { Text("VOLTAR") }
@@ -203,6 +196,10 @@ fun TrainingSessionScreen(
                                 Icon(Icons.Outlined.Psychology, null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("ANÁLISE IA", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             }
                         }
+                        
+                        TextButton(onClick = { onNavigate(SpinNetDestination.Dashboard) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("SAIR SEM GUARDAR", color = OnSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
             }
@@ -216,7 +213,7 @@ fun TrainingSessionScreen(
     var selectedShotForDetail by remember { mutableStateOf<Shot?>(null) }
     if (selectedShotForDetail != null) {
         val shot = selectedShotForDetail!!
-        AlertDialog(onDismissRequest = { selectedShotForDetail = null }, containerColor = Color(0xFF10172A), shape = RoundedCornerShape(20.dp), title = { Text("Detalhes do Disparo (Shot ${shot.index})", color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }, text = { Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Zona", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text("${shot.zone}", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Efeito", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text(shot.spinName, color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Velocidade", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text("${shot.velocity}m/s", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("RAQUETE", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text(shot.racketSide, color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) } }; Box(modifier = Modifier.fillMaxWidth(0.9f).aspectRatio(3f / 2f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF020C1B)).border(2.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(8.dp))) { Box(modifier = Modifier.fillMaxSize().padding(4.dp)) { Box(modifier = Modifier.align(Alignment.Center).fillMaxHeight().width(4.dp).background(Color.White)); Column(modifier = Modifier.fillMaxSize()) { for (r in 0 until 4) { Row(modifier = Modifier.weight(1f).fillMaxWidth()) { for (c in 0 until 4) { val z = if (c < 2) r * 2 + c + 1 else r * 2 + (c - 2) + 9; val isPlayerSide = c < 2; val isTarget = z == shot.zone; val sideColor = if (isPlayerSide) Secondary else Tertiary; Box(modifier = Modifier.weight(1f).fillMaxHeight().border(0.5.dp, sideColor.copy(alpha = 0.15f)).background(if (isTarget) sideColor.copy(alpha = 0.65f) else sideColor.copy(alpha = 0.05f)).then(if (isTarget) Modifier.border(1.5.dp, sideColor) else Modifier), contentAlignment = Alignment.Center) { if (isTarget) { Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color.White)) } else { Text("$z", color = sideColor.copy(alpha = 0.5f), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp) } } } } } } } }; Text("Frequência: ${shot.freq}", color = Tertiary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold) } }, confirmButton = { Button(onClick = { selectedShotForDetail = null }, colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("OK", color = Color.White) } })
+        AlertDialog(onDismissRequest = { selectedShotForDetail = null }, containerColor = Color(0xFF10172A), shape = RoundedCornerShape(20.dp), title = { Text("Detalhes do Disparo (Shot ${shot.index})", color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }, text = { Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Zona", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text("${shot.zone}", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Efeito", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text(shot.spinName, color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("RAQUETE", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall); Text(shot.racketSide, color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) } }; Box(modifier = Modifier.fillMaxWidth(0.9f).aspectRatio(3f / 2f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF020C1B)).border(2.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(8.dp))) { Box(modifier = Modifier.fillMaxSize().padding(4.dp)) { Box(modifier = Modifier.align(Alignment.Center).fillMaxHeight().width(4.dp).background(Color.White)); Column(modifier = Modifier.fillMaxSize()) { for (r in 0 until 4) { Row(modifier = Modifier.weight(1f).fillMaxWidth()) { for (c in 0 until 4) { val z = if (c < 2) r * 2 + c + 1 else r * 2 + (c - 2) + 9; val isPlayerSide = c < 2; val isTarget = z == shot.zone; val sideColor = if (isPlayerSide) Secondary else Tertiary; Box(modifier = Modifier.weight(1f).fillMaxHeight().border(0.5.dp, sideColor.copy(alpha = 0.15f)).background(if (isTarget) sideColor.copy(alpha = 0.65f) else sideColor.copy(alpha = 0.05f)).then(if (isTarget) Modifier.border(1.5.dp, sideColor) else Modifier), contentAlignment = Alignment.Center) { if (isTarget) { Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color.White)) } else { Text("$z", color = sideColor.copy(alpha = 0.5f), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp) } } } } } } } }; Text("Intensidade: ${shot.freq}", color = Tertiary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) } }, confirmButton = { Button(onClick = { selectedShotForDetail = null }, colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("OK", color = Color.White) } })
     }
 
     Scaffold(containerColor = Surface) { padding ->

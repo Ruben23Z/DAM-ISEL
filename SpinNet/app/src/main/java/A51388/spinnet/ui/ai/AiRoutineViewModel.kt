@@ -24,7 +24,11 @@ class AiRoutineViewModel : ViewModel() {
     fun generateRoutine(prompt: String) {
         viewModelScope.launch {
             _state.value = AiState.Loading
-            val result = GroqApiService.generateRoutine(prompt)
+            val result = try{ // para caso a Ai retorne um json com estrutura invaldia cai no try
+                GroqApiService.generateRoutine(prompt)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
             _state.value = result.fold<AiState, GeneratedRoutine>(
                 onSuccess = { AiState.SuccessRoutine(it) },
                 onFailure = { AiState.Error(it.message ?: "Erro desconhecido") }
@@ -35,7 +39,11 @@ class AiRoutineViewModel : ViewModel() {
     fun generatePlan(prompt: String) {
         viewModelScope.launch {
             _state.value = AiState.Loading
-            val result = GroqApiService.generateTrainingPlan(prompt)
+            val result = try{ // para caso a Ai retorne um json com estrutura invaldia cai no try
+                GroqApiService.generateTrainingPlan(prompt)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
             _state.value = result.fold<AiState, GeneratedPlan>(
                 onSuccess = { AiState.SuccessPlan(it) },
                 onFailure = { AiState.Error(it.message ?: "Erro desconhecido") }

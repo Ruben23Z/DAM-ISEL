@@ -132,7 +132,7 @@ fun RoutinePlannerScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -150,7 +150,7 @@ fun RoutinePlannerScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    
+
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         IconButton(
                             onClick = { onNavigate(SpinNetDestination.AiRoutine) },
@@ -265,17 +265,34 @@ fun RoutinePlannerScreen(
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    Button(
-                        onClick = {
-                            selectedZone?.let { z ->
-                                sequence = sequence + SeqShot(sequence.size + 1, z, selectedSpin, (20..70).random(), listOf("Low", "Med", "High").random(), selectedRacketSide)
-                            }
-                        },
-                        enabled = selectedZone != null,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Secondary)
-                    ) { Text("ADD TO SEQUENCE", fontWeight = FontWeight.Bold) }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                selectedZone?.let { z ->
+                                    sequence = sequence + SeqShot(sequence.size + 1, z, selectedSpin, (20..70).random(), listOf("Low", "Med", "High").random(), selectedRacketSide)
+                                }
+                            },
+                            enabled = selectedZone != null,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Secondary)
+                        ) { Text("ADD", fontWeight = FontWeight.Bold) }
+
+                        OutlinedButton(
+                            onClick = {
+                                val playerZones = (1..8).toList()
+                                val opponentZones = (9..16).toList()
+                                val currentZone = selectedZone ?: playerZones.random()
+                                selectedZone = if (currentZone in playerZones) opponentZones.random() else playerZones.random()
+                                selectedSpin = SpinDir.entries.random()
+                                selectedRacketSide = listOf("Forehand", "Backhand", "Both").random()
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = OnSurface),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant)
+                        ) { Text("MIX UP", fontWeight = FontWeight.Bold, maxLines = 1) }
+                    }
                 }
             }
 
@@ -283,12 +300,80 @@ fun RoutinePlannerScreen(
 
             AccentCard(accentColor = Tertiary, side = AccentSide.TOP) {
                 Column {
-                    Text("Current Sequence", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Current Sequence", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        TextButton(onClick = {
+                            val playerZones = (1..8).toList()
+                            val opponentZones = (9..16).toList()
+                            sequence = (1..6).map { i ->
+                                val zone = if (i % 2 != 0) playerZones.random() else opponentZones.random()
+                                SeqShot(i, zone, SpinDir.entries.random(), (30..60).random(), listOf("Low", "Med", "High").random(), listOf("Forehand", "Backhand", "Both").random())
+                            }
+                        }) {
+                            Icon(Icons.Outlined.AutoAwesome, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("RANDOM SEQUENCE", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                     Spacer(Modifier.height(14.dp))
                     sequence.forEach { shot ->
                         ShotCard(shot = shot, onRemove = { sequence = sequence.filter { it != shot }.mapIndexed { i, s -> s.copy(index = i + 1) } })
                         Spacer(Modifier.height(8.dp))
                     }
+
+                    var showReviewDialog by remember { mutableStateOf(false) }
+                    if (showReviewDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showReviewDialog = false },
+                            containerColor = Color(0xFF10172A),
+                            shape = RoundedCornerShape(20.dp),
+                            title = { Text("Review Sequence", color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) },
+                            text = {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    sequence.forEach { s ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(SurfaceContainerLow).padding(10.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("Shot ${s.index}: Zone ${s.zone}", color = OnSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                            val sideAbbrev = when (s.racketSide) {
+                                                "Forehand" -> "FH"
+                                                "Backhand" -> "BH"
+                                                "Both" -> "FH+BH"
+                                                else -> s.racketSide
+                                            }
+                                            Text("${s.spin.spinName} ($sideAbbrev)", color = Tertiary, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = { Button(onClick = { showReviewDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("Fechar", color = Color.White) } }
+                        )
+                    }
+
+                    if (sequence.isNotEmpty()) {
+                        Button(
+                            onClick = { showReviewDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SurfaceContainerHigh),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant)
+                        ) {
+                            Icon(Icons.Outlined.Visibility, null, modifier = Modifier.size(18.dp), tint = OnSurface)
+                            Spacer(Modifier.width(8.dp))
+                            Text("REVIEW SEQUENCE", color = OnSurface, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                    }
+
                     Spacer(Modifier.height(16.dp))
                     GlassTextField(value = routineTitle, onValueChange = { routineTitle = it }, label = "Nome do exercício", leadingIcon = Icons.Outlined.Edit)
                     Spacer(Modifier.height(12.dp))
