@@ -16,7 +16,8 @@ import kotlinx.coroutines.tasks.await
 class RoutineViewModel : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
-    private val uid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+    private val auth = FirebaseAuth.getInstance()
+    private var uid: String = auth.currentUser?.uid ?: ""
 
     private val _routines = MutableStateFlow<List<Routine>>(emptyList())
     val routines: StateFlow<List<Routine>> = _routines
@@ -32,6 +33,9 @@ class RoutineViewModel : ViewModel() {
 
     val generatedSequenceToLoad = MutableStateFlow<Pair<String, List<Shot>>?>(null)
 
+    private var routinesListener: com.google.firebase.firestore.ListenerRegistration? = null
+    private var plansListener: com.google.firebase.firestore.ListenerRegistration? = null
+
     fun loadGeneratedSequence(shots: List<Shot>, title: String) {
         generatedSequenceToLoad.value = Pair(title, shots)
     }
@@ -41,14 +45,34 @@ class RoutineViewModel : ViewModel() {
     }
 
     init {
-        loadRoutines()
-        loadTrainingPlans()
+        // Listen for auth changes to update UID and reload data
+        auth.addAuthStateListener { firebaseAuth ->
+            val newUid = firebaseAuth.currentUser?.uid ?: ""
+            if (newUid != uid || (newUid.isNotEmpty() && _routines.value.isEmpty())) {
+                uid = newUid
+                refreshData()
+            }
+        }
+        refreshData()
+    }
+
+    private fun refreshData() {
+        routinesListener?.remove()
+        plansListener?.remove()
+        
+        if (uid.isNotEmpty()) {
+            loadRoutines()
+            loadTrainingPlans()
+        } else {
+            _routines.value = emptyList()
+            _trainingPlans.value = emptyList()
+        }
     }
 
     private fun loadRoutines() {
         val currentUid = uid
         if (currentUid.isEmpty()) return
-        db.collection("users").document(currentUid).collection("routines")
+        routinesListener = db.collection("users").document(currentUid).collection("routines")
             .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null || snapshot == null) return@addSnapshotListener
@@ -61,7 +85,7 @@ class RoutineViewModel : ViewModel() {
     private fun loadTrainingPlans() {
         val currentUid = uid
         if (currentUid.isEmpty()) return
-        db.collection("users").document(currentUid).collection("trainingPlans")
+        plansListener = db.collection("users").document(currentUid).collection("trainingPlans")
             .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null || snapshot == null) return@addSnapshotListener
@@ -71,15 +95,20 @@ class RoutineViewModel : ViewModel() {
             }
     }
 
-    fun saveRoutine(title: String, shots: List<Shot>) {
+    override fun onCleared() {
+        super.onCleared()
+        routinesListener?.remove()
+        plansListener?.remove()
+    }
+
+    suspend fun saveRoutine(title: String, shots: List<Shot>): String {
         val currentUid = uid
-        if (currentUid.isEmpty()) return
-        viewModelScope.launch {
-            val routine = mapOf(
-                "title" to title, "shots" to shots, "createdAt" to System.currentTimeMillis()
-            )
-            db.collection("users").document(currentUid).collection("routines").add(routine).await()
-        }
+        if (currentUid.isEmpty()) return ""
+        val routine = mapOf(
+            "title" to title, "shots" to shots, "createdAt" to System.currentTimeMillis()
+        )
+        val docRef = db.collection("users").document(currentUid).collection("routines").add(routine).await()
+        return docRef.id
     }
 
     fun deleteRoutine(id: String) {

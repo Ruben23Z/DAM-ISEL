@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import A51388.spinnet.data.model.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,7 @@ class PlayerProfileViewModel : ViewModel() {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val storage = FirebaseStorage.getInstance()
-    private val uid = auth.currentUser?.uid ?: ""
+    private var uid: String = auth.currentUser?.uid ?: ""
 
     private val _profile = MutableStateFlow<UserProfile?>(null)
     val profile: StateFlow<UserProfile?> = _profile
@@ -28,17 +29,40 @@ class PlayerProfileViewModel : ViewModel() {
     private val _uploadingPhoto = MutableStateFlow(false)
     val uploadingPhoto: StateFlow<Boolean> = _uploadingPhoto
 
+    private var profileListener: ListenerRegistration? = null
+
     init {
-        loadProfile()
+        auth.addAuthStateListener { firebaseAuth ->
+            val newUid = firebaseAuth.currentUser?.uid ?: ""
+            if (newUid != uid || (newUid.isNotEmpty() && _profile.value == null)) {
+                uid = newUid
+                refreshProfile()
+            }
+        }
+        refreshProfile()
     }
 
-    fun loadProfile() {
+    private fun refreshProfile() {
+        profileListener?.remove()
+        if (uid.isNotEmpty()) {
+            loadProfile()
+        } else {
+            _profile.value = null
+        }
+    }
+
+    private fun loadProfile() {
         if (uid.isEmpty()) return
-        db.collection("users").document(uid).addSnapshotListener { snapshot, error ->
+        profileListener = db.collection("users").document(uid).addSnapshotListener { snapshot, error ->
             if (error != null || snapshot == null) return@addSnapshotListener
             _profile.value = snapshot.toObject(UserProfile::class.java)
                 ?: UserProfile(uid = uid, email = auth.currentUser?.email ?: "")
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        profileListener?.remove()
     }
 
     fun updateProfile(updated: UserProfile) {

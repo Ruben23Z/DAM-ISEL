@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -186,17 +187,17 @@ fun DashboardScreen(
                     HorizontalDivider(color = OutlineVariant.copy(alpha = 0.3f))
                     Spacer(Modifier.height(10.dp))
 
-                    var showPlanSelector by remember { mutableStateOf(false) }
+                    var showSelector by remember { mutableStateOf(false) }
                     var selectedPlanForTraining by remember { mutableStateOf<A51388.spinnet.data.model.TrainingPlan?>(null) }
 
-                    if (showPlanSelector) {
+                    if (showSelector) {
                         AlertDialog(
-                            onDismissRequest = { showPlanSelector = false },
+                            onDismissRequest = { showSelector = false },
                             containerColor = Color(0xFF10172A),
                             shape = RoundedCornerShape(20.dp),
                             title = {
                                 Text(
-                                    "Selecionar Plano de Treino",
+                                    "Escolhe o teu Plano",
                                     color = OnSurface,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
@@ -211,7 +212,7 @@ fun DashboardScreen(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     if (trainingPlans.isEmpty()) {
-                                        Text("Nenhum plano disponível. Cria um plano na aba de Planos.", color = OnSurfaceVariant)
+                                        Text("Nenhum plano disponível. Cria um plano em 'My Routines' primeiro.", color = OnSurfaceVariant)
                                     }
                                     trainingPlans.forEach { plan ->
                                         val isSel = selectedPlanForTraining?.id == plan.id
@@ -219,11 +220,7 @@ fun DashboardScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable { selectedPlanForTraining = plan }
-                                                .border(
-                                                    1.dp,
-                                                    if (isSel) Secondary else Color.Transparent,
-                                                    RoundedCornerShape(12.dp)
-                                                ),
+                                                .border(1.dp, if (isSel) Secondary else Color.Transparent, RoundedCornerShape(12.dp)),
                                             innerPadding = 12.dp
                                         ) {
                                             Column {
@@ -237,21 +234,21 @@ fun DashboardScreen(
                             confirmButton = {
                                 Button(
                                     onClick = {
-                                        selectedPlanForTraining?.let { plan ->
-                                            routineViewModel.activeTrainingPlan.value = plan
+                                        if (selectedPlanForTraining != null) {
+                                            routineViewModel.activeTrainingPlan.value = selectedPlanForTraining
                                             routineViewModel.activeTrainingRoutine.value = null
-                                            showPlanSelector = false
+                                            showSelector = false
                                             onNavigate(SpinNetDestination.TrainingSession)
                                         }
                                     },
                                     enabled = selectedPlanForTraining != null,
                                     colors = ButtonDefaults.buttonColors(containerColor = Secondary)
                                 ) {
-                                    Text("CONFIRMAR E INICIAR", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("INICIAR", color = Color.White, fontWeight = FontWeight.Bold)
                                 }
                             },
                             dismissButton = {
-                                OutlinedButton(onClick = { showPlanSelector = false }) {
+                                OutlinedButton(onClick = { showSelector = false }) {
                                     Text("CANCELAR")
                                 }
                             }
@@ -262,51 +259,40 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
-                            onClick = {
-                                showPlanSelector = true
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Secondary, contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(vertical = 12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "START TRAINING",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { showSelector = true },
+                                modifier = Modifier.weight(1f).height(56.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Secondary)
+                            ) {
+                                Icon(Icons.Outlined.PlayArrow, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("START", fontWeight = FontWeight.Bold)
+                            }
+                            
+                            Button(
+                                onClick = { onNavigate(SpinNetDestination.AiRoutine) },
+                                modifier = Modifier.weight(1f).height(56.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Tertiary)
+                            ) {
+                                Icon(Icons.Outlined.AutoAwesome, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("AI COACH", fontWeight = FontWeight.Bold)
+                            }
                         }
 
                         OutlinedButton(
-                            onClick = {
-                                onNavigate(SpinNetDestination.SoloTraining)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { onNavigate(SpinNetDestination.SoloTraining) },
+                            modifier = Modifier.fillMaxWidth().height(52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = OnSurface),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant),
-                            contentPadding = PaddingValues(vertical = 12.dp)
+                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Timer,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Icon(Icons.Outlined.Timer, null)
                             Spacer(Modifier.width(8.dp))
-                            Text(
-                                "TREINO LIVRE",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Text("TREINO LIVRE", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

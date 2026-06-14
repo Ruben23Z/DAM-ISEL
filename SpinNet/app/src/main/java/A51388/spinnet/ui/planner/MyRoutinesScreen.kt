@@ -455,13 +455,6 @@ fun MyRoutinesScreen(
                                         Text("${routine.shots.size} disparos", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        IconButton(onClick = {
-                                            viewModel.activeTrainingRoutine.value = routine
-                                            viewModel.activeTrainingPlan.value = null
-                                            onNavigate(SpinNetDestination.TrainingSession)
-                                        }) {
-                                            Icon(Icons.Outlined.PlayArrow, null, tint = NeonGreen)
-                                        }
                                         IconButton(onClick = { routineToDelete = routine }) {
                                             Icon(Icons.Outlined.Delete, null, tint = Secondary)
                                         }
