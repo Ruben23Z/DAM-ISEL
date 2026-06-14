@@ -54,6 +54,7 @@ fun MyRoutinesScreen(
     var planToDelete by remember { mutableStateOf<TrainingPlan?>(null) }
     var showCreatePlanDialog by remember { mutableStateOf(false) }
     var planToShare by remember { mutableStateOf<TrainingPlan?>(null) }
+    var routineToShare by remember { mutableStateOf<Routine?>(null) }
 
     if (routineToDelete != null) {
         AlertDialog(
@@ -91,7 +92,22 @@ fun MyRoutinesScreen(
             confirmButton = { Button(onClick = { viewModel.shareTrainingPlan(planToShare!!, customTitle, description); planToShare = null }, enabled = customTitle.isNotBlank()) { Text("SHARE") } },
             dismissButton = { OutlinedButton(onClick = { planToShare = null }) { Text("CANCEL") } })
     }
-
+    if (routineToShare != null) {
+        var customTitle by remember { mutableStateOf(routineToShare!!.title) }
+        var description by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { routineToShare = null },
+            containerColor = SurfaceContainerHigh,
+            title = { Text("Share Exercise", color = OnSurface, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(value = customTitle, onValueChange = { customTitle = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = { Button(onClick = { viewModel.shareRoutine(routineToShare!!, customTitle, description); routineToShare = null }, enabled = customTitle.isNotBlank()) { Text("SHARE") } },
+            dismissButton = { OutlinedButton(onClick = { routineToShare = null }) { Text("CANCEL") } })
+    }
     var planBeingEdited by remember { mutableStateOf<TrainingPlan?>(null) }
 
     if (showCreatePlanDialog) {
@@ -195,6 +211,7 @@ fun MyRoutinesScreen(
                                         Text(routine.title, color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                         Text("${routine.shots.size} shots", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                     }
+                                    IconButton(onClick = { routineToShare = routine }) { Icon(Icons.Outlined.Share, null, tint = Tertiary) }
                                     IconButton(onClick = { routineToDelete = routine }) { Icon(Icons.Outlined.Delete, null, tint = Secondary) }
                                 }
                             }
