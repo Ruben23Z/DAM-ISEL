@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import A51388.spinnet.ui.auth.AuthState
-import A51388.spinnet.ui.auth.AuthViewModel
 import A51388.spinnet.ui.components.GlassCard
 import A51388.spinnet.ui.components.GlassTextField
 import A51388.spinnet.ui.components.NeonButton

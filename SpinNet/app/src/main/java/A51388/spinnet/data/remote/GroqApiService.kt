@@ -26,45 +26,45 @@ object GroqApiService {
         .build()
 
     private val routineSystemPrompt = """
-        És um assistente especializado em ténis de mesa.
-        Deves devolver APENAS um objeto JSON válido com este schema:
+        You are a specialized high-performance table tennis coach assistant.
+        You must return ONLY a valid JSON object with this schema:
         {
           "title": "string",
           "shots": [
             { "index": 1, "zone": 9, "spinName": "Top Spin", "velocity": 45, "freq": "High", "racketSide": "Forehand" }
           ]
         }
-        Regras:
-        1. INTERCALA ZONAS: O 1º disparo deve ser zona 1-8, o 2º zona 9-16, o 3º zona 1-8, etc.
-        2. "zone": 1-8 (jogador), 9-16 (adversário).
+        Rules:
+        1. INTERLEAVE ZONES: The 1st shot must be zone 1-8 (player side), the 2nd shot must be zone 9-16 (opponent side), the 3rd back to 1-8, etc.
+        2. "zone": 1-8 (player), 9-16 (opponent).
         3. "spinName": "Top Spin", "Back Spin", "Left Topspin", "Right Topspin", "Left Side-Spin", "Right Side-Spin", "Left Backspin", "Right Backspin".
         4. "velocity": 20-70.
         5. "freq": "Low", "Med", "High".
         6. "racketSide": "Forehand", "Backhand", "Both".
-        Devolve APENAS o JSON.
+        Return ONLY the JSON.
     """.trimIndent()
 
     private val planSystemPrompt = """
-        És um treinador de ténis de mesa.
-        Gera um PLANO DE TREINO COMPLETO (JSON) com este schema:
+        You are a table tennis coach.
+        Generate a COMPLETE TRAINING PLAN (JSON) with this schema:
         {
-          "title": "Título",
-          "description": "Desc",
+          "title": "Title",
+          "description": "Description",
           "routines": [
             { "title": "Ex 1", "shots": [ { "index": 1, "zone": 3, "spinName": "Top Spin", "velocity": 40, "freq": "Med", "racketSide": "Forehand" } ] }
           ]
         }
-        Regras:
-        - Cada rotina deve INTERCALAR ZONAS (1-8 depois 9-16).
-        - Gera 2 a 4 rotinas.
-        Devolve APENAS o JSON.
+        Rules:
+        - Each routine must INTERLEAVE ZONES (1-8 then 9-16).
+        - Generate 2 to 4 routines.
+        Return ONLY the JSON.
     """.trimIndent()
 
     suspend fun generateRoutine(userPrompt: String): Result<GeneratedRoutine> =
         withContext(Dispatchers.IO) {
             callGroq(routineSystemPrompt, userPrompt).mapCatching { content ->
                 val cleaned = cleanJson(content)
-                if (cleaned.isEmpty()) throw Exception("IA devolveu resposta vazia")
+                if (cleaned.isEmpty()) throw Exception("AI returned empty response")
                 parseRoutine(JSONObject(cleaned))
             }
         }
@@ -73,22 +73,22 @@ object GroqApiService {
         withContext(Dispatchers.IO) {
             callGroq(planSystemPrompt, userPrompt, maxTokens = 4096).mapCatching { content ->
                 val cleaned = cleanJson(content)
-                if (cleaned.isEmpty()) throw Exception("IA devolveu resposta vazia ao gerar plano")
+                if (cleaned.isEmpty()) throw Exception("AI returned empty response when generating plan")
                 val json = JSONObject(cleaned)
                 val routinesArray = json.optJSONArray("routines") ?: JSONArray()
                 val routines = (0 until routinesArray.length()).map { i ->
                     parseRoutine(routinesArray.getJSONObject(i))
                 }
                 GeneratedPlan(
-                    title = json.optString("title", "Plano IA"),
+                    title = json.optString("title", "AI Plan"),
                     description = json.optString("description", ""),
                     routines = routines
                 )
             }
         }
 
-    private fun parseRoutine(json: JSONObject): GeneratedRoutine {
-        val title = json.optString("title", "Rotina")
+    private fun parseRoutine(json: JSONObject): GeneratedRoutine { // usa o opt para ignorar campos vazios e não dar erro
+        val title = json.optString("title", "Routine")
         val shotsArray = json.optJSONArray("shots") ?: JSONArray()
         val shots = (0 until shotsArray.length()).map { i ->
             val s = shotsArray.getJSONObject(i)
@@ -126,16 +126,14 @@ object GroqApiService {
                 .build()
 
             val response = client.newCall(request).execute()
-            val responseBody = response.body?.string() ?: return Result.failure(Exception("Resposta vazia da rede"))
+            val responseBody = response.body?.string() ?: return Result.failure(Exception("Network error"))
             
-            if (!response.isSuccessful) {
-                return Result.failure(Exception("Erro API (${response.code})"))
-            }
+            if (!response.isSuccessful) return Result.failure(Exception("API Error (${response.code})"))
 
             val jsonResponse = JSONObject(responseBody)
             val choices = jsonResponse.optJSONArray("choices")
             if (choices == null || choices.length() == 0) {
-                return Result.failure(Exception("IA não devolveu resultados"))
+                return Result.failure(Exception("AI did not return results"))
             }
             
             val content = choices
@@ -149,7 +147,7 @@ object GroqApiService {
     }
 
     private fun cleanJson(content: String): String {
-        var c = content.trim()
+        val c = content.trim()
         val start = c.indexOf('{')
         val end = c.lastIndexOf('}')
         if (start != -1 && end != -1 && end > start) {
@@ -168,13 +166,13 @@ object GroqApiService {
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val sessionPrompt = """
-                Analisa esta sessão de treino e dá feedback construtivo em português de Portugal:
-                Rotina: $routineTitle
-                Duração: $durationMinutes min
-                Repetições: $reps
-                Precisão: $accuracy%
-                Lado raquete: $racketSide
-                Notas: ${notes.ifBlank { "Nenhuma" }}
+                Analyze this table tennis training session and give constructive feedback in English:
+                Routine: $routineTitle
+                Duration: $durationMinutes min
+                Repetitions: $reps
+                Accuracy: $accuracy%
+                Racket Side: $racketSide
+                Notes: ${notes.ifBlank { "None" }}
             """.trimIndent()
 
             val messages = JSONArray().apply {
@@ -194,7 +192,7 @@ object GroqApiService {
                 .build()
 
             val response = client.newCall(request).execute()
-            val responseBody = response.body?.string() ?: return@withContext Result.failure(Exception("Vazio"))
+            val responseBody = response.body?.string() ?: return@withContext Result.failure(Exception("Empty"))
             val content = JSONObject(responseBody)
                 .getJSONArray("choices")
                 .getJSONObject(0)

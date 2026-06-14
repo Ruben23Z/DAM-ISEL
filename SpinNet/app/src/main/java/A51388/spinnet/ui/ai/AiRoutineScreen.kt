@@ -1,7 +1,6 @@
 package A51388.spinnet.ui.ai
 
 import A51388.spinnet.data.model.GeneratedRoutine
-import A51388.spinnet.data.model.GeneratedShot
 import A51388.spinnet.data.model.PlanRoutineItem
 import A51388.spinnet.data.model.Shot
 import A51388.spinnet.ui.components.GlassCard
@@ -19,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material3.*
@@ -74,13 +72,13 @@ fun AiRoutineScreen(
             Spacer(Modifier.height(8.dp))
             Text("AI COACH", color = Secondary, style = MaterialTheme.typography.labelSmall, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
-            Text("Gerador Inteligente", color = OnSurface, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Smart Generator", color = OnSurface, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(16.dp))
 
             if (state is AiState.Idle || state is AiState.Loading || state is AiState.Error) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ModeCard(title = "EXERCÍCIO", icon = Icons.Outlined.FitnessCenter, selected = mode == 0, onClick = { mode = 0 }, modifier = Modifier.weight(1f))
-                    ModeCard(title = "PLANO", icon = Icons.Outlined.ListAlt, selected = mode == 1, onClick = { mode = 1 }, modifier = Modifier.weight(1f))
+                    ModeCard(title = "EXERCISE", icon = Icons.Outlined.FitnessCenter, selected = mode == 0, onClick = { mode = 0 }, modifier = Modifier.weight(1f))
+                    ModeCard(title = "PLAN", icon = Icons.Outlined.ListAlt, selected = mode == 1, onClick = { mode = 1 }, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(20.dp))
             }
@@ -98,8 +96,8 @@ fun AiRoutineScreen(
                     OutlinedTextField(
                         value = promptText,
                         onValueChange = { promptText = it },
-                        label = { Text("O que queres treinar?", style = MaterialTheme.typography.bodySmall) },
-                        placeholder = { Text(if (mode == 0) "Ex: foco em backhand..." else "Ex: plano para ganhar agilidade...", style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant.copy(alpha = 0.5f)) },
+                        label = { Text("What do you wnat to train?", style = MaterialTheme.typography.bodySmall) },
+                        placeholder = { Text(if (mode == 0) "Ex: Focus on backhand..." else "Ex: Plan to train agility...", style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant.copy(alpha = 0.5f)) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NeonGreen, unfocusedBorderColor = OutlineVariant, focusedTextColor = OnSurface, unfocusedTextColor = OnSurface)
@@ -107,7 +105,7 @@ fun AiRoutineScreen(
 
                     Spacer(Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val chips = if (mode == 0) listOf("Backhand", "Topspin", "Serviço", "Defesa") else listOf("Iniciante", "Competição", "Cardio", "Técnico")
+                        val chips = if (mode == 0) listOf("Backhand", "Topspin", "Serve", "Defense") else listOf("Ammatour", "Compete", "Cardio", "Tecnic")
                         chips.forEach { chip ->
                             Box(modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(SurfaceContainerLow).border(1.dp, OutlineVariant, RoundedCornerShape(20.dp)).clickable { promptText = chip }.padding(horizontal = 12.dp, vertical = 6.dp)) {
                                 Text(chip, color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall)
@@ -118,13 +116,13 @@ fun AiRoutineScreen(
                     NeonButton(
                         onClick = { if (mode == 0) aiViewModel.generateRoutine(promptText) else aiViewModel.generatePlan(promptText) },
                         enabled = promptText.isNotBlank() && state !is AiState.Loading
-                    ) { Text("GERAR COM IA", fontWeight = FontWeight.Bold) }
+                    ) { Text("GENERATE WITH IA", fontWeight = FontWeight.Bold) }
 
                     if (state is AiState.Loading) {
                         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator(color = Secondary)
                             Spacer(Modifier.height(12.dp))
-                            Text("A IA está a criar o teu plano...", color = OnSurfaceVariant)
+                            Text("IA is making your plan...", color = OnSurfaceVariant)
                         }
                     }
                     if (state is AiState.Error) {
@@ -156,7 +154,7 @@ private fun RoutineSuccessView(routine: GeneratedRoutine, routineViewModel: Rout
             routine.shots.forEach { shot ->
                 Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(SurfaceContainerLowest).padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
-                        Text("Shot ${shot.index}: Zona ${shot.zone}", color = OnSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                        Text("Shot ${shot.index}: Zone ${shot.zone}", color = OnSurface, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                         Text("Vel: ${shot.velocity} • ${shot.spinName}", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(shot.racketSide, color = Tertiary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
@@ -167,8 +165,8 @@ private fun RoutineSuccessView(routine: GeneratedRoutine, routineViewModel: Rout
                 routineViewModel.loadGeneratedSequence(modelShots, routine.title)
                 aiViewModel.reset()
                 onNavigate(SpinNetDestination.RoutinePlanner)
-            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("CONFIGURAR NO PLANNER", fontWeight = FontWeight.Bold) }
-            OutlinedButton(onClick = { aiViewModel.reset() }, modifier = Modifier.fillMaxWidth()) { Text("GERAR OUTRO") }
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("CONFIGURATE On PLANNER", fontWeight = FontWeight.Bold) }
+            OutlinedButton(onClick = { aiViewModel.reset() }, modifier = Modifier.fillMaxWidth()) { Text("MAKE ANOTHER") }
         }
     }
 }
@@ -187,7 +185,7 @@ private fun PlanSuccessView(plan: A51388.spinnet.data.model.GeneratedPlan, routi
                 Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(SurfaceContainerLow).padding(10.dp)) {
                     Column {
                         Text(r.title, color = OnSurface, fontWeight = FontWeight.Bold)
-                        Text("${r.shots.size} disparos intercalados", color = Tertiary, style = MaterialTheme.typography.labelSmall)
+                        Text("${r.shots.size} shots interpolate", color = Tertiary, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -210,9 +208,9 @@ private fun PlanSuccessView(plan: A51388.spinnet.data.model.GeneratedPlan, routi
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Secondary)
-                ) { Text("GUARDAR PLANO COMPLETO", fontWeight = FontWeight.Bold) }
+                ) { Text("SAVE PLAN ", fontWeight = FontWeight.Bold) }
             }
-            OutlinedButton(onClick = { aiViewModel.reset() }, modifier = Modifier.fillMaxWidth(), enabled = !isSaving) { Text("GERAR OUTRO") }
+            OutlinedButton(onClick = { aiViewModel.reset() }, modifier = Modifier.fillMaxWidth(), enabled = !isSaving) { Text("MAKE ANOTHER") }
         }
     }
 }

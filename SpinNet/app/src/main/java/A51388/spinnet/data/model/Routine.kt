@@ -8,7 +8,7 @@ data class Routine(
     val shots: List<Shot> = emptyList(),
     val createdAt: Long = System.currentTimeMillis(),
     val scheduledAt: Long? = null,
-    val isPublic: Boolean = false //para feed
+    val isPublic: Boolean = false //para o feed
 
 )
 

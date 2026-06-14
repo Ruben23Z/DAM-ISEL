@@ -118,7 +118,7 @@ fun CommunityFeedScreen(
                     }
                 }
                 Text(
-                    text = "Descobre rotinas e planos partilhados pela comunidade SpinNet.",
+                    text = "Discover routines and training plans shared by the SpinNet community.",
                     color = OnSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -170,12 +170,12 @@ fun CommunityFeedScreen(
                             Tab(
                                 selected = feedSubTab == 0,
                                 onClick = { feedSubTab = 0 },
-                                text = { Text("ROTINAS", fontWeight = FontWeight.Bold) }
+                                text = { Text("ROUTINES", fontWeight = FontWeight.Bold) }
                             )
                             Tab(
                                 selected = feedSubTab == 1,
                                 onClick = { feedSubTab = 1 },
-                                text = { Text("PLANOS DE TREINO", fontWeight = FontWeight.Bold) }
+                                text = { Text("TRAINING PLANS", fontWeight = FontWeight.Bold) }
                             )
                         }
 
@@ -198,7 +198,7 @@ fun CommunityFeedScreen(
                                         )
                                         Spacer(Modifier.height(12.dp))
                                         Text(
-                                            "Ainda não há rotinas partilhadas.",
+                                            "No shared routines yet.",
                                             color = OnSurfaceVariant,
                                             style = MaterialTheme.typography.bodyMedium
                                         )
@@ -232,7 +232,7 @@ fun CommunityFeedScreen(
                                         )
                                         Spacer(Modifier.height(12.dp))
                                         Text(
-                                            "Ainda não há planos partilhados.",
+                                            "No shared plans yet.",
                                             color = OnSurfaceVariant,
                                             style = MaterialTheme.typography.bodyMedium
                                         )
@@ -252,7 +252,7 @@ fun CommunityFeedScreen(
                         }
                     }
 
-                    else -> {
+                    1 -> {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -261,16 +261,38 @@ fun CommunityFeedScreen(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
-                                    if (selectedTab == 1) Icons.Outlined.People
-                                    else Icons.Outlined.Notifications,
+                                    Icons.Outlined.People,
                                     contentDescription = null,
                                     tint = OnSurfaceVariant,
                                     modifier = Modifier.size(48.dp)
                                 )
                                 Spacer(Modifier.height(12.dp))
                                 Text(
-                                    text = if (selectedTab == 1) "Connect with other players"
-                                    else "You're all caught up!",
+                                    text = "Connect with other players",
+                                    color = OnSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+
+                    else -> { // Fallback de segurança para outras notificações/estados
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 64.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    Icons.Outlined.Notifications,
+                                    contentDescription = null,
+                                    tint = OnSurfaceVariant,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    text = "You're all caught up!",
                                     color = OnSurfaceVariant,
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -313,7 +335,7 @@ private fun CommunityRoutineCard(
             shape = RoundedCornerShape(20.dp),
             title = {
                 Text(
-                    "Apagar publicação?",
+                    "Delete post?",
                     color = OnSurface,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
@@ -321,7 +343,7 @@ private fun CommunityRoutineCard(
             },
             text = {
                 Text(
-                    "Esta ação é irreversível. A rotina é removida do feed para todos.",
+                    "This action is irreversible. The routine will be removed from the feed for everyone.",
                     color = OnSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -335,12 +357,12 @@ private fun CommunityRoutineCard(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFCF6679)),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Apagar", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("Delete", color = Color.White, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text("Cancelar", color = OnSurfaceVariant)
+                    Text("Cancel", color = OnSurfaceVariant)
                 }
             })
     }
@@ -411,7 +433,7 @@ private fun CommunityRoutineCard(
                             ) {
                                 Icon(
                                     Icons.Outlined.MoreVert,
-                                    contentDescription = "Opções",
+                                    contentDescription = "Options",
                                     tint = OnSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -431,7 +453,7 @@ private fun CommunityRoutineCard(
                                     )
                                 }, text = {
                                     Text(
-                                        "Editar",
+                                        "Edit",
                                         color = OnSurface,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
@@ -448,7 +470,7 @@ private fun CommunityRoutineCard(
                                     )
                                 }, text = {
                                     Text(
-                                        "Tornar privado",
+                                        "Make private",
                                         color = OnSurfaceVariant,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
@@ -466,7 +488,7 @@ private fun CommunityRoutineCard(
                                     )
                                 }, text = {
                                     Text(
-                                        "Apagar",
+                                        "Del",
                                         color = Color(0xFFCF6679),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
@@ -568,7 +590,7 @@ private fun CommunityRoutineCard(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "ADICIONAR AO MEU PLANO",
+                        "ADD TO MY PLAN",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -598,8 +620,14 @@ private fun CommunityPlanCard(
             onDismissRequest = { showDeleteConfirm = false },
             containerColor = Color(0xFF1A1F2E),
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Apagar publicação?", color = OnSurface, fontWeight = FontWeight.Bold) },
-            text = { Text("Esta ação é irreversível. O plano de treino é removido do feed para todos.", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall) },
+            title = { Text("Delete post?", color = OnSurface, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "This action is irreversible. The training plan will be removed from the feed for everyone.",
+                    color = OnSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -608,10 +636,15 @@ private fun CommunityPlanCard(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFCF6679)),
                     shape = RoundedCornerShape(10.dp)
-                ) { Text("Apagar", color = Color.White, fontWeight = FontWeight.Bold) }
+                ) { Text("Del", color = Color.White, fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancelar", color = OnSurfaceVariant) }
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(
+                        "Cancel",
+                        color = OnSurfaceVariant
+                    )
+                }
             })
     }
 
@@ -642,8 +675,17 @@ private fun CommunityPlanCard(
                         )
                     }
                     Column {
-                        Text(title, color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("${rawRoutines.size} sequências", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            title,
+                            color = OnSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "${rawRoutines.size} sequences",
+                            color = OnSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -658,7 +700,12 @@ private fun CommunityPlanCard(
                     }
                     if (isOwner) {
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Outlined.Delete, null, tint = Error, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Outlined.Delete,
+                                null,
+                                tint = Error,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -675,7 +722,12 @@ private fun CommunityPlanCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(rTitle, color = OnSurface, style = MaterialTheme.typography.bodySmall)
-                    Text("$rDur min", color = Tertiary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "$rDur min",
+                        color = Tertiary,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
             if (!isOwner) {
@@ -690,7 +742,11 @@ private fun CommunityPlanCard(
                 ) {
                     Icon(Icons.Outlined.FileDownload, null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("ADICIONAR PLANO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "ADD PLAN",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -712,60 +768,53 @@ private fun EditSharedRoutineDialog(
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
-                "Editar publicação",
+                "Edit post",
                 color = OnSurface,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Título", color = OnSurfaceVariant) },
-                    singleLine = true,
+                    label = { Text("Title") },
+                    modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Secondary,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        cursorColor = Secondary
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                        unfocusedBorderColor = OnSurfaceVariant.copy(alpha = 0.4f)
+                    )
                 )
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Introdução", color = OnSurfaceVariant) },
+                    label = { Text("Description") },
+                    modifier = Modifier.fillMaxWidth(),
                     maxLines = 4,
-                    minLines = 2,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Secondary,
-                        unfocusedBorderColor = GlassBorder,
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        cursorColor = Secondary
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                        unfocusedBorderColor = OnSurfaceVariant.copy(alpha = 0.4f)
+                    )
                 )
             }
         },
         confirmButton = {
             Button(
-                onClick = { onSave(title.trim(), description.trim()) },
-                enabled = title.isNotBlank(),
+                onClick = { onSave(title, description) },
                 colors = ButtonDefaults.buttonColors(containerColor = Secondary),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Text("Guardar", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Record", color = Color.White, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = OnSurfaceVariant)
+                Text("Cancel", color = OnSurfaceVariant)
             }
-        })
+        }
+    )
 }

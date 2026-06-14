@@ -2,13 +2,9 @@ package A51388.spinnet.ui.planner
 
 import A51388.spinnet.data.model.Routine
 import A51388.spinnet.data.model.Shot
-import A51388.spinnet.notification.NotificationScheduler
-import A51388.spinnet.ui.community.CommunityViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -25,10 +21,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
 import A51388.spinnet.ui.components.GlassCard
 import A51388.spinnet.ui.components.GlassTextField
 import A51388.spinnet.ui.components.SpinNetBottomBar
@@ -37,7 +31,6 @@ import A51388.spinnet.ui.navigation.SpinNetDestination
 import A51388.spinnet.ui.theme.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material.icons.outlined.Delete
 import kotlinx.coroutines.launch
 
 private enum class SpinDir(
@@ -127,7 +120,6 @@ fun RoutinePlannerScreen(
         ) {
             Spacer(Modifier.height(24.dp))
 
-            // Corrigido Header Layout
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -228,11 +220,11 @@ fun RoutinePlannerScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(Modifier.size(8.dp).clip(CircleShape).background(Secondary))
-                            Text("MEU LADO (1-8)", color = Secondary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("MY SIDE (1-8)", color = Secondary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box(Modifier.size(8.dp).clip(CircleShape).background(Tertiary))
-                            Text("ADVERSÁRIO (9-16)", color = Tertiary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("OPPONENT (9-16)", color = Tertiary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -244,16 +236,16 @@ fun RoutinePlannerScreen(
                 Column {
                     Text("Spin Dynamics", color = OnSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(16.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         SpinWheel(selected = selectedSpin, onSelect = { selectedSpin = it }, modifier = Modifier.size(160.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
                             Text("SELECTED SPIN", color = Secondary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
                             Text(selectedSpin.spinName, color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.height(14.dp))
-                    Text("LADO DA RAQUETE", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    Text("RACKET SIDE", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val options = listOf("Forehand", "Backhand", "Both")
@@ -355,7 +347,7 @@ fun RoutinePlannerScreen(
                                     }
                                 }
                             },
-                            confirmButton = { Button(onClick = { showReviewDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("Fechar", color = Color.White) } }
+                            confirmButton = { Button(onClick = { showReviewDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = Secondary)) { Text("Close", color = Color.White) } }
                         )
                     }
 
@@ -375,7 +367,7 @@ fun RoutinePlannerScreen(
                     }
 
                     Spacer(Modifier.height(16.dp))
-                    GlassTextField(value = routineTitle, onValueChange = { routineTitle = it }, label = "Nome do exercício", leadingIcon = Icons.Outlined.Edit)
+                    GlassTextField(value = routineTitle, onValueChange = { routineTitle = it }, label = "Exercise name", leadingIcon = Icons.Outlined.Edit)
                     Spacer(Modifier.height(12.dp))
                     val coroutineScope = rememberCoroutineScope()
                     NeonButton(
@@ -462,14 +454,14 @@ private fun ShareRoutineDialog(routine: Routine, onDismiss: () -> Unit, onConfir
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF1A1F2E),
-        title = { Text("Partilhar Rotina", color = OnSurface, fontWeight = FontWeight.Bold) },
+        title = { Text("Share Routine", color = OnSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Título") }, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Descrição") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { Button(onClick = { onConfirm(title, desc) }, enabled = title.isNotBlank()) { Text("Partilhar") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+        confirmButton = { Button(onClick = { onConfirm(title, desc) }, enabled = title.isNotBlank()) { Text("Share") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }

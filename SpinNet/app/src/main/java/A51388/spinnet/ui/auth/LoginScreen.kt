@@ -15,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -31,7 +30,6 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.facebook.CallbackManager
 import com.facebook.FacebookCallback
 import com.facebook.FacebookException
 import com.facebook.login.LoginManager
@@ -41,8 +39,6 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
 import A51388.spinnet.MainActivity
 import A51388.spinnet.R
-import A51388.spinnet.ui.auth.AuthState
-import A51388.spinnet.ui.auth.AuthViewModel
 import A51388.spinnet.ui.components.GlassCard
 import A51388.spinnet.ui.components.GlassTextField
 import A51388.spinnet.ui.components.NeonButton
@@ -66,7 +62,7 @@ fun LoginScreen(
     val activity = context as? MainActivity
     val callbackManager = activity?.callbackManager
 
-    // Regista callback do Faceboo, so uma vez
+    // Regista o callback do Faceboo, so uma vez
     DisposableEffect(callbackManager) {
         if (callbackManager != null) {
             LoginManager.getInstance().registerCallback(

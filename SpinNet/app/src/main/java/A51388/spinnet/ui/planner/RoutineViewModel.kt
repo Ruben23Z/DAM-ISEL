@@ -175,7 +175,7 @@ class RoutineViewModel : ViewModel() {
                 "workTimeSeconds" to workTimeSeconds,
                 "restTimeSeconds" to restTimeSeconds
             )
-            if (id != null && id.isNotBlank()) {
+            if (!id.isNullOrBlank()) {
                 db.collection("users").document(currentUid).collection("trainingPlans").document(id).set(plan).await()
             } else {
                 db.collection("users").document(currentUid).collection("trainingPlans").add(plan).await()

@@ -411,7 +411,6 @@ fun PlayerProfileScreen(
                     Spacer(Modifier.height(8.dp))
                     ToggleRow(icon = Icons.Outlined.Notifications, label = s.notifications, checked = notificationsOn, onToggle = { notificationsOn = it })
                     Spacer(Modifier.height(8.dp))
-                    ToggleRow(icon = Icons.Outlined.Vibration, label = s.hapticFeedback, checked = hapticOn, onToggle = { hapticOn = it })
                 }
 
                 Spacer(Modifier.height(16.dp))

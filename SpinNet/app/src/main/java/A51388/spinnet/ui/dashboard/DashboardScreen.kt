@@ -5,13 +5,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -21,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -29,11 +26,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import A51388.spinnet.data.model.Routine
-import A51388.spinnet.data.model.TrainingSession
 import A51388.spinnet.ui.components.GlassCard
 import A51388.spinnet.ui.components.SpinNetBottomBar
 import A51388.spinnet.ui.navigation.SpinNetDestination
@@ -197,7 +191,7 @@ fun DashboardScreen(
                             shape = RoundedCornerShape(20.dp),
                             title = {
                                 Text(
-                                    "Escolhe o teu Plano",
+                                    "Choose Your Plan",
                                     color = OnSurface,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
@@ -212,7 +206,7 @@ fun DashboardScreen(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     if (trainingPlans.isEmpty()) {
-                                        Text("Nenhum plano disponível. Cria um plano em 'My Routines' primeiro.", color = OnSurfaceVariant)
+                                        Text("No plan available. Create one in 'My Routines' first.", color = OnSurfaceVariant)
                                     }
                                     trainingPlans.forEach { plan ->
                                         val isSel = selectedPlanForTraining?.id == plan.id
@@ -225,7 +219,7 @@ fun DashboardScreen(
                                         ) {
                                             Column {
                                                 Text(plan.title, color = OnSurface, fontWeight = FontWeight.Bold)
-                                                Text("${plan.routines.size} exercícios", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                                Text("${plan.routines.size} exercises", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                             }
                                         }
                                     }
@@ -244,12 +238,12 @@ fun DashboardScreen(
                                     enabled = selectedPlanForTraining != null,
                                     colors = ButtonDefaults.buttonColors(containerColor = Secondary)
                                 ) {
-                                    Text("INICIAR", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("START", color = Color.White, fontWeight = FontWeight.Bold)
                                 }
                             },
                             dismissButton = {
                                 OutlinedButton(onClick = { showSelector = false }) {
-                                    Text("CANCELAR")
+                                    Text("CANCEL")
                                 }
                             }
                         )
@@ -292,7 +286,7 @@ fun DashboardScreen(
                         ) {
                             Icon(Icons.Outlined.Timer, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("TREINO LIVRE", fontWeight = FontWeight.Bold)
+                            Text("Free Practice", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

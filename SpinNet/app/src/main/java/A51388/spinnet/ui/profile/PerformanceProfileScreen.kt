@@ -32,7 +32,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
 
 @Composable
 fun PerformanceProfileScreen(
@@ -65,7 +68,7 @@ fun PerformanceProfileScreen(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Estatísticas",
+                "Statistics",
                 color = OnSurface,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
@@ -83,7 +86,7 @@ fun PerformanceProfileScreen(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Outlined.TrendingUp,
                     iconTint = Secondary,
-                    topLabel = "EVOLUÇÃO",
+                    topLabel = "EVOLUTION",
 
                     topLabelColor = OnSurfaceVariant,
                     value = "$growthSign${stats.volumeGrowthPercentage}%",
@@ -119,7 +122,7 @@ fun PerformanceProfileScreen(
             Spacer(Modifier.height(16.dp))
 
             Text(
-                "Insights de Rotina",
+                "Routine Insights",
                 color = OnSurface,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
@@ -134,33 +137,33 @@ fun PerformanceProfileScreen(
                     val weekMinutes = (stats.timeTrainedThisWeek % 3_600_000L) / 60_000L
 
                     StatRow(
-                        label = "Tempo Total Treinado", value = "${totalHours}h ${totalMinutes}m"
+                        label = "Total time Trained", value = "${totalHours}h ${totalMinutes}m"
                     )
                     StatRow(
-                        label = "Tempo Treinado (Esta Semana)", value = "${weekHours}h ${weekMinutes}m"
+                        label = "Time Trained(This week)", value = "${weekHours}h ${weekMinutes}m"
                     )
                     StatRow(
-                        label = "Média por Sessão",
+                        label = "Session Average",
                         value = "${stats.averageSessionDurationMinutes} min"
                     )
                     StatRow(
-                        label = "Treino mais Longo", value = "${stats.longestSessionMinutes} min"
+                        label = "Longest Workout", value = "${stats.longestSessionMinutes} min"
                     )
                     StatRow(
-                        label = "Dias Ativos (Este Mês)",
-                        value = "${stats.activeDaysThisMonth} dias"
+                        label = "Active days(this month)",
+                        value = "${stats.activeDaysThisMonth} days"
                     )
                     StatRow(
-                        label = "Melhor Ofensiva Histórica", value = "${stats.bestDayStreak} dias"
+                        label = "Best Streak Record", value = "${stats.bestDayStreak} days"
                     )
-                    StatRow(label = "Lado Preferido da Raquete", value = stats.racketPreferredSide)
+                    StatRow(label = "Favourite Racket Side", value = stats.racketPreferredSide)
 
                     val hiatoText = when (stats.daysSinceLastSession) {
-                        0 -> "Treinou hoje!"
-                        1 -> "Ontem"
-                        else -> "Há ${stats.daysSinceLastSession} dias"
+                        0 -> "Trained Today!"
+                        1 -> "Yesterday"
+                        else -> "${stats.daysSinceLastSession} days ago"
                     }
-                    StatRow(label = "Último Treino", value = hiatoText)
+                    StatRow(label = "Last Workout", value = hiatoText)
                 }
             }
 
@@ -170,14 +173,14 @@ fun PerformanceProfileScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(
-                        "Atividade Semanal",
+                        "Weekly Activity",
                         color = OnSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Minutos de treino nos últimos 7 dias",
+                        "Training minutes in the last 7 days",
                         color = OnSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -191,14 +194,14 @@ fun PerformanceProfileScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(
-                        "Evolução da Precisão",
+                        "Accuracy Evolution",
                         color = OnSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Precisão média por semana (últimas 8 semanas)",
+                        "Average accuracy per week (last 8 weeks)",
                         color = OnSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -212,14 +215,14 @@ fun PerformanceProfileScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(
-                        "Calendário de Treinos",
+                        "training Calendar",
                         color = OnSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Visualização das sessões efetuadas este mês",
+                        "View of sessions completed this month",
                         color = OnSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -233,14 +236,14 @@ fun PerformanceProfileScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(
-                        "Distribuição por Rotina",
+                        "Routine Distribution",
                         color = OnSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Percentagem de treinos por tipo de rotina",
+                        "Percentage of training by routine type",
                         color = OnSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -254,14 +257,14 @@ fun PerformanceProfileScreen(
             GlassCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(
-                        "Equilíbrio de Raquete",
+                        "Racket Balance",
                         color = OnSurface,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Distribuição de jogadas entre Forehand e Backhand",
+                        "Distribution of shots between Forehand and Backhand",
                         color = OnSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -297,7 +300,7 @@ fun PerformanceProfileScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Sem sessões registadas.",
+                            "No sessions recorded.",
                             color = OnSurfaceVariant,
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -383,26 +386,26 @@ private fun KpiCard(
 @Composable
 private fun WeeklyActivityChart(sessions: List<TrainingSession>) {
     val dailyVolumes = (0..6).map { i ->
-        val dayCal = java.util.Calendar.getInstance()
-        dayCal.add(java.util.Calendar.DAY_OF_YEAR, -i)
+        val dayCal = Calendar.getInstance()
+        dayCal.add(Calendar.DAY_OF_YEAR, -i)
         
         // Start of that day
-        dayCal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-        dayCal.set(java.util.Calendar.MINUTE, 0)
-        dayCal.set(java.util.Calendar.SECOND, 0)
-        dayCal.set(java.util.Calendar.MILLISECOND, 0)
+        dayCal.set(Calendar.HOUR_OF_DAY, 0)
+        dayCal.set(Calendar.MINUTE, 0)
+        dayCal.set(Calendar.SECOND, 0)
+        dayCal.set(Calendar.MILLISECOND, 0)
         val start = dayCal.timeInMillis
         val end = start + 86_400_000L
         
         val volume = sessions.filter { it.completedAt in start..<end }.sumOf { it.durationMinutes }
-        val dayLabel = when (dayCal.get(java.util.Calendar.DAY_OF_WEEK)) {
-            java.util.Calendar.SUNDAY -> "D"
-            java.util.Calendar.MONDAY -> "S"
-            java.util.Calendar.TUESDAY -> "T"
-            java.util.Calendar.WEDNESDAY -> "Q"
-            java.util.Calendar.THURSDAY -> "Q"
-            java.util.Calendar.FRIDAY -> "S"
-            java.util.Calendar.SATURDAY -> "S"
+        val dayLabel = when (dayCal.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.SUNDAY -> "S"
+            Calendar.MONDAY -> "M"
+            Calendar.TUESDAY -> "T"
+            Calendar.WEDNESDAY -> "W"
+            Calendar.THURSDAY -> "T"
+            Calendar.FRIDAY -> "F"
+            Calendar.SATURDAY -> "S"
             else -> ""
         }
         dayLabel to volume
@@ -488,9 +491,9 @@ private fun SessionHistoryCard(session: TrainingSession) {
         else -> Secondary
     }
     val qualityLabel = when {
-        session.accuracy >= 85 -> "Excelente"
-        session.accuracy >= 60 -> "Bom"
-        else -> "A melhorar"
+        session.accuracy >= 85 -> "Excelent"
+        session.accuracy >= 60 -> "Good"
+        else -> "Needs Improvement"
     }
 
     var expanded by remember { mutableStateOf(false) }
@@ -530,7 +533,7 @@ private fun SessionHistoryCard(session: TrainingSession) {
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        session.routineTitle.ifBlank { "Sessão de treino" },
+                        session.routineTitle.ifBlank { "Training Session" },
                         color = OnSurface,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -546,7 +549,6 @@ private fun SessionHistoryCard(session: TrainingSession) {
 
                 Spacer(Modifier.width(8.dp))
 
-                // Accuracy badge
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -573,14 +575,13 @@ private fun SessionHistoryCard(session: TrainingSession) {
                 )
             }
 
-            // ── Expanded feedback detail ──
             if (expanded) {
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = OutlineVariant.copy(alpha = 0.3f))
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    "FEEDBACK DA SESSÃO",
+                    "Session Feedback",
                     color = Secondary,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
@@ -592,7 +593,6 @@ private fun SessionHistoryCard(session: TrainingSession) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Accuracy detail
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -609,7 +609,7 @@ private fun SessionHistoryCard(session: TrainingSession) {
                             fontWeight = FontWeight.Black
                         )
                         Text(
-                            "PRECISÃO",
+                            "Accuracy",
                             color = OnSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -621,7 +621,6 @@ private fun SessionHistoryCard(session: TrainingSession) {
                         )
                     }
 
-                    // Racket side
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -645,13 +644,12 @@ private fun SessionHistoryCard(session: TrainingSession) {
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "RAQUETE",
+                            "Racket",
                             color = OnSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
 
-                    // Duration
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -668,7 +666,7 @@ private fun SessionHistoryCard(session: TrainingSession) {
                             fontWeight = FontWeight.Black
                         )
                         Text(
-                            "DURAÇÃO",
+                            "Duration",
                             color = OnSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -702,7 +700,7 @@ private fun SessionHistoryCard(session: TrainingSession) {
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                "Notas",
+                                "Notes",
                                 color = OnSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
@@ -723,37 +721,37 @@ private fun SessionHistoryCard(session: TrainingSession) {
 
 @Composable
 private fun TrainingCalendarGrid(sessions: List<TrainingSession>) {
-    val calendar = java.util.Calendar.getInstance()
-    val currentMonth = calendar.get(java.util.Calendar.MONTH)
-    val currentYear = calendar.get(java.util.Calendar.YEAR)
+    val calendar = Calendar.getInstance()
+    val currentMonth = calendar.get(Calendar.MONTH)
+    val currentYear = calendar.get(Calendar.YEAR)
 
     val trainedDays = sessions.mapNotNull { session ->
-        val cal = java.util.Calendar.getInstance().apply { timeInMillis = session.completedAt }
-        if (cal.get(java.util.Calendar.MONTH) == currentMonth && cal.get(java.util.Calendar.YEAR) == currentYear) {
-            cal.get(java.util.Calendar.DAY_OF_MONTH)
+        val cal = Calendar.getInstance().apply { timeInMillis = session.completedAt }
+        if (cal.get(Calendar.MONTH) == currentMonth && cal.get(Calendar.YEAR) == currentYear) {
+            cal.get(Calendar.DAY_OF_MONTH)
         } else null
     }.toSet()
 
-    val tempCal = java.util.Calendar.getInstance()
-    tempCal.set(java.util.Calendar.YEAR, currentYear)
-    tempCal.set(java.util.Calendar.MONTH, currentMonth)
-    tempCal.set(java.util.Calendar.DAY_OF_MONTH, 1)
-    val firstDayOfWeek = tempCal.get(java.util.Calendar.DAY_OF_WEEK)
-    val maxDays = tempCal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+    val tempCal = Calendar.getInstance()
+    tempCal.set(Calendar.YEAR, currentYear)
+    tempCal.set(Calendar.MONTH, currentMonth)
+    tempCal.set(Calendar.DAY_OF_MONTH, 1)
+    val firstDayOfWeek = tempCal.get(Calendar.DAY_OF_WEEK)
+    val maxDays = tempCal.getActualMaximum(Calendar.DAY_OF_MONTH)
 
     val monthName = when (currentMonth) {
-        java.util.Calendar.JANUARY -> "Janeiro"
-        java.util.Calendar.FEBRUARY -> "Fevereiro"
-        java.util.Calendar.MARCH -> "Março"
-        java.util.Calendar.APRIL -> "Abril"
-        java.util.Calendar.MAY -> "Maio"
-        java.util.Calendar.JUNE -> "Junho"
-        java.util.Calendar.JULY -> "Julho"
-        java.util.Calendar.AUGUST -> "Agosto"
-        java.util.Calendar.SEPTEMBER -> "Setembro"
-        java.util.Calendar.OCTOBER -> "Outubro"
-        java.util.Calendar.NOVEMBER -> "Novembro"
-        java.util.Calendar.DECEMBER -> "Dezembro"
+        Calendar.JANUARY -> "January"
+        Calendar.FEBRUARY -> "February"
+        Calendar.MARCH -> "March"
+        Calendar.APRIL -> "April"
+        Calendar.MAY -> "May"
+        Calendar.JUNE -> "June"
+        Calendar.JULY -> "July"
+        Calendar.AUGUST -> "August"
+        Calendar.SEPTEMBER -> "September"
+        Calendar.OCTOBER -> "October"
+        Calendar.NOVEMBER -> "November"
+        Calendar.DECEMBER -> "December"
         else -> ""
     }
 
@@ -766,7 +764,7 @@ private fun TrainingCalendarGrid(sessions: List<TrainingSession>) {
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
-        val weekdays = listOf("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
+        val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -785,7 +783,7 @@ private fun TrainingCalendarGrid(sessions: List<TrainingSession>) {
 
         Spacer(Modifier.height(6.dp))
 
-        val startOffset = if (firstDayOfWeek == java.util.Calendar.SUNDAY) 6 else firstDayOfWeek - 2
+        val startOffset = if (firstDayOfWeek == Calendar.SUNDAY) 6 else firstDayOfWeek - 2
         val totalCells = maxDays + startOffset
         val rowsCount = (totalCells + 6) / 7
 
