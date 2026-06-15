@@ -1,6 +1,7 @@
 package A51388.spinnet.ui.planner
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -8,6 +9,7 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -15,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -92,6 +95,7 @@ fun MyRoutinesScreen(
             confirmButton = { Button(onClick = { viewModel.shareTrainingPlan(planToShare!!, customTitle, description); planToShare = null }, enabled = customTitle.isNotBlank()) { Text("SHARE") } },
             dismissButton = { OutlinedButton(onClick = { planToShare = null }) { Text("CANCEL") } })
     }
+
     if (routineToShare != null) {
         var customTitle by remember { mutableStateOf(routineToShare!!.title) }
         var description by remember { mutableStateOf("") }
@@ -108,6 +112,7 @@ fun MyRoutinesScreen(
             confirmButton = { Button(onClick = { viewModel.shareRoutine(routineToShare!!, customTitle, description); routineToShare = null }, enabled = customTitle.isNotBlank()) { Text("SHARE") } },
             dismissButton = { OutlinedButton(onClick = { routineToShare = null }) { Text("CANCEL") } })
     }
+
     var planBeingEdited by remember { mutableStateOf<TrainingPlan?>(null) }
 
     if (showCreatePlanDialog) {
@@ -211,8 +216,10 @@ fun MyRoutinesScreen(
                                         Text(routine.title, color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                         Text("${routine.shots.size} shots", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                     }
-                                    IconButton(onClick = { routineToShare = routine }) { Icon(Icons.Outlined.Share, null, tint = Tertiary) }
-                                    IconButton(onClick = { routineToDelete = routine }) { Icon(Icons.Outlined.Delete, null, tint = Secondary) }
+                                    Row {
+                                        IconButton(onClick = { routineToShare = routine }) { Icon(Icons.Outlined.Share, null, tint = Tertiary) }
+                                        IconButton(onClick = { routineToDelete = routine }) { Icon(Icons.Outlined.Delete, null, tint = Secondary) }
+                                    }
                                 }
                             }
                         }

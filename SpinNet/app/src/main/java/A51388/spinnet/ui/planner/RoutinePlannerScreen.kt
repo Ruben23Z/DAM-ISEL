@@ -2,6 +2,7 @@ package A51388.spinnet.ui.planner
 
 import A51388.spinnet.data.model.Routine
 import A51388.spinnet.data.model.Shot
+import A51388.spinnet.notification.NotificationScheduler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import A51388.spinnet.ui.components.GlassCard
 import A51388.spinnet.ui.components.GlassTextField
 import A51388.spinnet.ui.components.SpinNetBottomBar
@@ -382,6 +384,70 @@ fun RoutinePlannerScreen(
                         },
                         enabled = routineTitle.isNotBlank() && sequence.isNotEmpty()
                     ) { Text("SAVE EXERCISE") }
+
+                    if (savedRoutines.isNotEmpty()) {
+                        Spacer(Modifier.height(24.dp))
+                        Text("SAVED ROUTINES", color = OnSurfaceVariant, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Spacer(Modifier.height(10.dp))
+                        savedRoutines.forEach { routine ->
+                            var showTimePicker by remember { mutableStateOf(false) }
+                            val context = LocalContext.current
+
+                            if (showTimePicker) {
+                                val now = java.util.Calendar.getInstance()
+                                android.app.TimePickerDialog(
+                                    context,
+                                    { _, hour, minute ->
+                                        val cal = java.util.Calendar.getInstance().apply {
+                                            set(java.util.Calendar.HOUR_OF_DAY, hour)
+                                            set(java.util.Calendar.MINUTE, minute)
+                                            set(java.util.Calendar.SECOND, 0)
+                                            if (timeInMillis < System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1)
+                                        }
+                                        NotificationScheduler.schedule(
+                                            context = context,
+                                            routineId = routine.id,
+                                            title = routine.title,
+                                            shots = routine.shots.size,
+                                            scheduledAt = cal.timeInMillis
+                                        )
+                                        showTimePicker = false
+                                    },
+                                    now.get(java.util.Calendar.HOUR_OF_DAY),
+                                    now.get(java.util.Calendar.MINUTE),
+                                    true
+                                ).apply {
+                                    setOnDismissListener { showTimePicker = false }
+                                }.show()
+                            }
+
+                            GlassCard(modifier = Modifier.fillMaxWidth(), innerPadding = 14.dp) {
+                                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(routine.title, color = OnSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                        Text("${routine.shots.size} shots", color = OnSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        IconButton(onClick = { showTimePicker = true },     modifier = Modifier.size(25.dp) ) {
+                                            Icon(Icons.Outlined.Notifications, "Schedule", tint = Secondary, modifier = Modifier.size(20.dp))
+                                        }
+                                        IconButton(onClick = {
+                                            sequence = routine.shots.mapIndexed { i, s ->
+                                                SeqShot(i + 1, s.zone, SpinDir.entries.find { it.spinName == s.spinName } ?: SpinDir.N, s.velocity, s.freq, s.racketSide)
+                                            }
+                                            routineTitle = routine.title
+                                        },      modifier = Modifier.size(25.dp) ) { Icon(Icons.Outlined.FileDownload, "Load", tint = Tertiary, modifier = Modifier.size(20.dp)) }
+                                        IconButton(onClick = { routineToShare = routine }) { Icon(Icons.Outlined.Share, "Share", tint = OnSurfaceVariant, modifier = Modifier.size(20.dp)) }
+                                        IconButton(onClick = {
+                                            NotificationScheduler.cancel(context, routine.id)
+                                            routineViewModel.deleteRoutine(routine.id)
+                                        },      modifier = Modifier.size(25.dp) ) { Icon(Icons.Outlined.Delete, "Delete", tint = Error, modifier = Modifier.size(20.dp)) }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))
