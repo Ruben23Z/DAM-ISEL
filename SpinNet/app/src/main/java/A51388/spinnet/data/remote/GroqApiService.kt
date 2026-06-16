@@ -146,7 +146,7 @@ object GroqApiService {
         }
     }
 
-    private fun cleanJson(content: String): String {
+    private fun cleanJson(content: String): String { // para somente extrair o essencial do testo que deu, que é o json do treino
         val c = content.trim()
         val start = c.indexOf('{')
         val end = c.lastIndexOf('}')

@@ -153,6 +153,7 @@ class PerformanceViewModel : ViewModel() {
         )
     }
 
+    //converte o cmpleteAt em numero de dia e ordena
     private fun calculateStreak(sessions: List<TrainingSession>): Int {
         val dayMs = 86_400_000L
         val today = System.currentTimeMillis() / dayMs

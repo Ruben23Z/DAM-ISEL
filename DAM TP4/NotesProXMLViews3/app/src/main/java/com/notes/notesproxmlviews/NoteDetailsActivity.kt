@@ -69,70 +69,67 @@ class NoteDetailsActivity : AppCompatActivity() {
     var currentNoteColor: String = "#FFFFFF" // Default white
 
     private val availableColors = listOf(
-        "#FFFFFF", // White
-        "#FFF9C4", // Pastel Yellow
-        "#FFCDD2", // Pastel Red/Pink
-        "#C8E6C9", // Pastel Green
-        "#B3E5FC", // Pastel Blue
-        "#E1BEE7"  // Pastel Purple
+        "#FFFFFF", "#FFF9C4", "#FFCDD2", "#C8E6C9", "#B3E5FC", "#E1BEE7"
     )
 
-    private val presetTags = listOf("Trabalho", "Estudos", "Pessoal", "Finanças")
+    private val presetTags = listOf("Trabalho", "Estudos", "Pessoal", "Finanças") //tags dos hashtags
 
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                val inputStream = contentResolver.openInputStream(uri)
-                val bitmap = BitmapFactory.decodeStream(inputStream)
-                
-                // Scale down bitmap to save Firestore space
-                val scaledBitmap = scaleBitmapDown(bitmap, 800)
-                
-                val outputStream = ByteArrayOutputStream()
-                scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 60, outputStream)
-                val byteArray = outputStream.toByteArray()
-                currentImageBase64 = Base64.encodeToString(byteArray, Base64.NO_WRAP)
-                
-                noteImageView?.setImageBitmap(scaledBitmap)
-                noteImageContainer?.visibility = View.VISIBLE
-                noteImageView?.visibility = View.VISIBLE
-                resizeImageBtn?.visibility = View.VISIBLE
-                deleteImageBtn?.visibility = View.VISIBLE
-                
-            } catch (e: Exception) {
-                e.printStackTrace()
-                Utility.showToast(this, "Failed to load image")
-            }
-        }
-    }
-    private fun showImageOptions() {
-        val options = arrayOf("Redimensionar", "Apagar", "Cancelar")
-        AlertDialog.Builder(this)
-            .setTitle("Opções da imagem")
-            .setItems(options) { dialog, which ->
-                when (which) {
-                    0 -> { // Resize
-                        currentImageBase64?.let { base64 ->
-                            val decoded = Base64.decode(base64, Base64.DEFAULT)
-                            val bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
-                            val resized = scaleBitmapDown(bitmap, 400)
-                            val stream = ByteArrayOutputStream()
-                            resized.compress(Bitmap.CompressFormat.JPEG, 80, stream)
-                            currentImageBase64 = Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
-                            noteImageView?.setImageBitmap(resized)
-                        }
-                    }
-                    1 -> { // Delete
-                        currentImageBase64 = null
-                        noteImageView?.setImageBitmap(null)
-                        noteImageContainer?.visibility = View.GONE
-                        noteImageView?.visibility = View.GONE
-                    }
-                    else -> dialog.dismiss()
+    private val pickImage =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri != null) {
+                try {
+                    val inputStream = contentResolver.openInputStream(uri)
+                    val bitmap = BitmapFactory.decodeStream(inputStream)
+
+                    val scaledBitmap = scaleBitmapDown(bitmap, 800)
+
+                    val outputStream = ByteArrayOutputStream()
+                    scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 60, outputStream)
+                    val byteArray = outputStream.toByteArray()
+                    currentImageBase64 = Base64.encodeToString(byteArray, Base64.NO_WRAP)
+
+                    noteImageView?.setImageBitmap(scaledBitmap)
+                    noteImageContainer?.visibility = View.VISIBLE
+                    noteImageView?.visibility = View.VISIBLE
+                    resizeImageBtn?.visibility = View.VISIBLE
+                    deleteImageBtn?.visibility = View.VISIBLE
+
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    Utility.showToast(this, "Failed to load image")
                 }
             }
-            .show()
+        }
+
+    private fun showImageOptions() {
+        val options = arrayOf("Redimensionar", "Apagar", "Cancelar")
+        AlertDialog.Builder(this).setTitle("Opções da imagem").setItems(options) { dialog, which ->
+            when (which) {
+                0 -> {
+                    currentImageBase64?.let { base64 ->
+                        val decoded = Base64.decode(base64, Base64.DEFAULT)
+                        val bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
+                        val resized = scaleBitmapDown(bitmap, 400)
+                        val stream = ByteArrayOutputStream()
+                        resized.compress(Bitmap.CompressFormat.JPEG, 80, stream)
+                        currentImageBase64 =
+                            Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
+                        noteImageView?.setImageBitmap(resized)
+                    }
+                }
+
+                1 -> {
+                    currentImageBase64 = null
+                    noteImageView?.setImageBitmap(null)
+                    noteImageContainer?.visibility = View.GONE
+                    noteImageView?.visibility = View.GONE
+                }
+
+                else -> dialog.dismiss()
+            }
+        }.show()
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_note_details)
@@ -177,14 +174,15 @@ class NoteDetailsActivity : AppCompatActivity() {
 
         titleEditText?.setText(title)
         contentEditText?.setText(content)
-        
+
         // Load background color
         applyNoteColor(currentNoteColor)
-        
+
         if (currentImageBase64 != null && currentImageBase64!!.isNotEmpty()) {
             try {
                 val decodedString = Base64.decode(currentImageBase64, Base64.DEFAULT)
-                val decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.size)
+                val decodedByte =
+                    BitmapFactory.decodeByteArray(decodedString, 0, decodedString.size)
                 noteImageView?.setImageBitmap(decodedByte)
                 noteImageContainer?.visibility = View.VISIBLE
                 noteImageView?.visibility = View.VISIBLE
@@ -195,7 +193,7 @@ class NoteDetailsActivity : AppCompatActivity() {
                 e.printStackTrace()
             }
         }
-        
+
         updateTagsDisplay()
 
         if (isEditMode) {
@@ -210,7 +208,7 @@ class NoteDetailsActivity : AppCompatActivity() {
         }
 
         resizeImageBtn?.setOnClickListener {
-            // Resize image
+            // parte do resize
             currentImageBase64?.let { base64 ->
                 val decoded = Base64.decode(base64, Base64.NO_WRAP)
                 val bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.size)
@@ -223,7 +221,7 @@ class NoteDetailsActivity : AppCompatActivity() {
         }
 
         deleteImageBtn?.setOnClickListener {
-            // Delete image
+            // para apagar a img
             currentImageBase64 = null
             noteImageView?.setImageBitmap(null)
             noteImageContainer?.visibility = View.GONE
@@ -255,7 +253,6 @@ class NoteDetailsActivity : AppCompatActivity() {
             }
         }
 
-        // Live word counter setup
         contentEditText?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -264,14 +261,14 @@ class NoteDetailsActivity : AppCompatActivity() {
                 val words = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.size
                 wordCounterTextView?.text = "$words palavras | $charCount caract."
             }
+
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        // Initialize dynamic widgets
         setupColorPicker()
         setupTagPicker()
-        
-        // Trigger word counter initial run
+
+        // Trigger para o conut das palavras
         contentEditText?.text?.let {
             val charCount = it.length
             val words = it.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.size
@@ -279,7 +276,6 @@ class NoteDetailsActivity : AppCompatActivity() {
         }
     }
 
-    // Scale bitmap down to a maximum dimension while preserving aspect ratio
     private fun scaleBitmapDown(original: Bitmap, maxDimension: Int): Bitmap {
         val width = original.width
         val height = original.height
@@ -303,7 +299,6 @@ class NoteDetailsActivity : AppCompatActivity() {
             params.setMargins(margin, margin, margin, margin)
             view.layoutParams = params
 
-            // Draw circle shape
             val drawable = GradientDrawable()
             drawable.shape = GradientDrawable.OVAL
             drawable.setColor(Color.parseColor(colorHex))
@@ -320,7 +315,8 @@ class NoteDetailsActivity : AppCompatActivity() {
 
     private fun applyNoteColor(colorHex: String) {
         try {
-            noteContentContainer?.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(colorHex))
+            noteContentContainer?.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(Color.parseColor(colorHex))
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -332,8 +328,7 @@ class NoteDetailsActivity : AppCompatActivity() {
         for (tag in allTags) {
             val textView = TextView(this)
             val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
             val margin = (4 * resources.displayMetrics.density).toInt()
             params.setMargins(margin, margin, margin, margin)
@@ -341,8 +336,7 @@ class NoteDetailsActivity : AppCompatActivity() {
             textView.setPadding(24, 12, 24, 12)
             textView.text = tag
             textView.textSize = 14f
-            
-            // Set style based on selection
+
             updateSingleTagStyle(textView, tag)
 
             textView.setOnClickListener {
@@ -379,10 +373,9 @@ class NoteDetailsActivity : AppCompatActivity() {
             noteTagsTextView?.visibility = View.GONE
         }
     }
-    
 
 
-        private fun saveNote() {
+    private fun saveNote() {
         val noteTitle = titleEditText?.text.toString().trim()
         val noteContent = contentEditText?.text.toString().trim()
 
@@ -426,7 +419,8 @@ class NoteDetailsActivity : AppCompatActivity() {
 
     fun deleteNoteFromFirebase() {
         deleteNoteTextViewBtn?.isEnabled = false
-        val documentReference: DocumentReference = Utility.getCollectionReferenceForNotes().document(docId.toString())
+        val documentReference: DocumentReference =
+            Utility.getCollectionReferenceForNotes().document(docId.toString())
         documentReference.delete().addOnCompleteListener(object : OnCompleteListener<Void?> {
             override fun onComplete(task: Task<Void?>) {
                 if (task.isSuccessful) {

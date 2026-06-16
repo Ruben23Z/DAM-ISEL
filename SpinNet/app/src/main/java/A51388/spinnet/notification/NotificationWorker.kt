@@ -10,13 +10,15 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import A51388.spinnet.MainActivity
 
+
+//tarefa adiavel, mas garantida
 class NotificationWorker(
     private val context: Context, params: WorkerParameters
 ) : Worker(context, params) {
 
 
     companion object {
-        const val CHANNEL_ID = "spinnet_training"
+        const val CHANNEL_ID = "spinnet_training" //cria canal de notificações para caso a app esteja em background
     }
 
     override fun doWork(): Result {
@@ -24,7 +26,9 @@ class NotificationWorker(
         val shots = inputData.getInt("shots", 0)
         val routineID = inputData.getString("routineId") ?: ""
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(
+            context, MainActivity::class.java
+        ).apply { //isto para quando o user tocar na noti ele ir para a main e depois a rotina
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("routineId", routineID)
         }

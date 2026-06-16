@@ -20,6 +20,8 @@ object NotificationScheduler {
             delay, TimeUnit.MILLISECONDS
         ).setInputData(data).addTag(routineId).build()
 
+
+        //para substituir notificações se necessario, caso contrario iam se dando stack
         WorkManager.getInstance(context)
             .enqueueUniqueWork(routineId, ExistingWorkPolicy.REPLACE, request)
     }

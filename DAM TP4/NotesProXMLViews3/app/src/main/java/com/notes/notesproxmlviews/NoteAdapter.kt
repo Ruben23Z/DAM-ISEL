@@ -10,6 +10,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.firebase.ui.firestore.FirestoreRecyclerAdapter
 import com.firebase.ui.firestore.FirestoreRecyclerOptions
 
+
+
+//tuturial
 class NoteAdapter(
     options: FirestoreRecyclerOptions<Note>, val context: Context
 ) : FirestoreRecyclerAdapter<Note, NoteAdapter.NoteViewHolder>(options) {

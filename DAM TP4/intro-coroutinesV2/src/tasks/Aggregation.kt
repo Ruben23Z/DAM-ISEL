@@ -21,8 +21,9 @@ TODO: Write aggregation code.
 
 
 /* era para ser assim mas da erro
-this.groupBy { it.login } //agrupa pelo users pelo login
-.map { User(it.key, sumOf { it.contributions }) } // transforma cada grupo num user com as contruibuicoes somadas
+this.groupBy { it.login } //agrupa pelo users pelo login. fic nome-> nome,nº de contribuicoes
+.map { User(it.key, sumOf { it.contributions }) } // transforma cada grupo, que é o valor da chave login,
+num user com as contruibuicoes somadas
 .sortedByDescending { it.contributions } //ordem decrescente pelas contibuicaos feitas
 *///eventual achado do site :( depois dos bugs
 fun List<User>.aggregate(): List<User> =

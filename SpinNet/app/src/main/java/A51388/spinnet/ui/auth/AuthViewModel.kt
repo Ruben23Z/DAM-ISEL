@@ -57,6 +57,7 @@ class AuthViewModel : ViewModel() {
         }
     }
 
+
     fun signInWithGoogle(idToken: String) {
         viewModelScope.launch {
             _state.value = AuthState.Loading

@@ -13,6 +13,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.Query
 import kotlin.jvm.java
 
+
+//tuturial
 class MainActivity : AppCompatActivity() {
     var addNoteBtn: FloatingActionButton? = null
     var recyclerView: RecyclerView? = null
@@ -56,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         }
         popupMenu.show()
     }
+
 
     fun setupRecyclerView() {
         val currentUser = FirebaseAuth.getInstance().currentUser

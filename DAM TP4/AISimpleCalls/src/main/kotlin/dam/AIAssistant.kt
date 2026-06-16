@@ -31,10 +31,15 @@ interface AIAssistant {
   // defenicao de variaveis com os valores que queremos que ele use por defeito se nao tiver nas
   // propriedades
   val temperature: Double
-    get() = properties.getProperty("TEMPERATURE")?.toDoubleOrNull() ?: 0.7
+    get() = properties.getProperty("TEMPERATURE")?.toDoubleOrNull() ?: 0.7 //se tiver nas properties ele converte
+    //o get ele faz com que sempre que alguem tenta aceder a variavel ele define o valor
 
   val maxTokens: Int
     get() = properties.getProperty("MAX_TOKENS")?.toIntOrNull() ?: 1024
+
+
+
+
 
   /**
    * Represents the configuration and system properties used within the AI Assistant. This
@@ -115,10 +120,13 @@ interface AIAssistant {
     return apiCallWithBackoff(formattedPrompt)
   }
 
+
+
+
   suspend fun processInput2(input: String): String {
     val prompt: String
-    if (mode == Modo.SENTIMENT) {
-      prompt = buildSentPrompt(input)
+    if (mode == Modo.SENTIMENT) { // variavel do main que altera com o if
+      prompt = buildSentPrompt(input) // da aquele contexto de como atual e bla bla ao AI
     } else {
       prompt = buildPrompt(input)
     }

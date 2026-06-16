@@ -4,6 +4,8 @@ import contributors.*
 import kotlinx.coroutines.*
 import kotlin.coroutines.coroutineContext
 
+
+//not cancelable pois se o pai é cancelado o filho não é
 suspend fun loadContributorsNotCancellable(service: GitHubService, req: RequestData): List<User> {
 
 

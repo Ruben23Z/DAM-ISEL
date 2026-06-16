@@ -13,10 +13,12 @@ suspend fun loadContributorsChannels(
     service: GitHubService, req: RequestData, updateResults: suspend (List<User>, completed: Boolean) -> Unit
 ) {
 
-    val channel = Channel<List<User>>()
-    val repos = service.getOrgRepos(req.org).also { logRepos(req, it) }.bodyList()
+    val channel = Channel<List<User>>() //tem tamanho default de 64 acho
+    val repos = service.getOrgRepos(req.org).also { logRepos(req, it) }.bodyList() // obtem os repos
 
-    coroutineScope {
+
+    //parte de enviar os users do repo pleo channel
+    coroutineScope { // cocorutinas structured
         for (repo in repos) {
             launch {
 
@@ -29,6 +31,9 @@ suspend fun loadContributorsChannels(
 
         }
 
+
+
+//recebe os users
         val allUsers = mutableListOf<User>();
         repeat(repos.size) {
             val users = channel.receive()

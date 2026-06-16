@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.facebook.CallbackManager
 
 class MainActivity : ComponentActivity() {
+
+    //isto para o facebook
     val callbackManager: CallbackManager = CallbackManager.Factory.create()
     private val requestPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -30,14 +32,14 @@ class MainActivity : ComponentActivity() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        } //isto para as notificações e verificacao da versao do android
 
 
 
         enableEdgeToEdge()
         setContent {
             SpinNetTheme {
-                SpinNetApp()
+                SpinNetApp() //isto decide o ecra inical de acrodo com o login
             }
         }
     }
@@ -57,7 +59,8 @@ fun SpinNetApp() {
     val startDestination = if (authViewModel.isLoggedIn()) SpinNetDestination.Dashboard
     else SpinNetDestination.Login
 
-    var currentDestination by remember { mutableStateOf(startDestination) }
+    var currentDestination by remember { mutableStateOf(startDestination) } // lembra da aba entre redesenhos do ecra
+
 
     val onNavigate = { destination: SpinNetDestination ->
         currentDestination = destination

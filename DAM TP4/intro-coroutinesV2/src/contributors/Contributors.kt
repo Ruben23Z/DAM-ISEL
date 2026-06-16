@@ -169,7 +169,10 @@ interface Contributors : CoroutineScope {
 
 
                 launch(Dispatchers.Default) {
+                    //canal com pares(users, bool), este bool é para saber se é utlima repo
                     val progressChannel = Channel<Pair<List<User>, Boolean>>(Channel.BUFFERED) //buffer de 64 espaços por default
+
+                    //segudna coroutine em paralelo
                     val a= launch(Dispatchers.Default) {
                         loadContributorsChannels(service, req) { users, completed ->
                             progressChannel.send(Pair(users, completed))// envia um par de utilziadores e bool como especificado no channel
